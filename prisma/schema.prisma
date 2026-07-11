@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Team {
+  id          String   @id @default(uuid())
+  slackTeamId String   @unique
+  name        String?
+  botToken    String?
+  botUserId   String?
+  installedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       User[]
+  conversations Conversation[]
+  installations SlackInstallation[]
+}
+
+model User {
+  id             String   @id @default(uuid())
+  slackUserId    String
+  teamId         String
+  name           String?
+  displayName    String?
+  email          String?
+  timezone       String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  team           Team     @relation(fields: [teamId], references: [id])
+  conversations  Conversation[]
+  messages       Message[]
+  memories       ConversationMemory[]
+
+  @@unique([slackUserId, teamId])
+}
+
+model Conversation {
+  id           String   @id @default(uuid())
+  slackChannelId String
+  teamId       String
+  userId       String?
+  name         String?
+  type         String   @default("channel")
+  isArchived   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  team         Team     @relation(fields: [teamId], references: [id])
+  user         User?    @relation(fields: [userId], references: [id])
+  messages     Message[]
+  memories     ConversationMemory[]
+
+  @@unique([slackChannelId, teamId])
+}
+
+model Message {
+  id              String   @id @default(uuid())
+  slackMessageTs  String
+  conversationId  String
+  userId          String
+  text            String
+  threadTs        String?
+  botResponse     Boolean  @default(false)
+  metadata        Json?
+  createdAt       DateTime @default(now())
+
+  conversation    Conversation @relation(fields: [conversationId], references: [id])
+  user            User         @relation(fields: [userId], references: [id])
+
+  @@unique([slackMessageTs, conversationId])
+}
+
+model ConversationMemory {
+  id             String   @id @default(uuid())
+  userId         String
+  conversationId String
+  threadTs       String?
+  messages       Json
+  context        Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user           User         @relation(fields: [userId], references: [id])
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+}
+
+model SlackInstallation {
+  id               String   @id @default(uuid())
+  teamId           String
+  slackTeamId      String
+  enterpriseId     String?
+  userId           String
+  botToken         String?
+  botScopes        String?
+  botUserId        String?
+  botRefreshToken  String?
+  userToken        String?
+  userScopes       String?
+  userRefreshToken String?
+  incomingWebhook  Json?
+  installedAt      DateTime @default(now())
+
+  team             Team     @relation(fields: [teamId], references: [id])
+}
+
+model Ticket {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  status      String   @default("open")
+  priority    String   @default("medium")
+  createdBy   String
+  assignedTo  String?
+  channelId   String
+  messageTs   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
