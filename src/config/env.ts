@@ -53,11 +53,20 @@ export const calendarConfig: CalendarConfig = {
 
 interface AiConfig {
   apiKey: string;
+  baseURL: string;
+  model: string;
 }
 
 export const aiConfig: AiConfig = {
-  apiKey: getEnvOrThrow("OPENAI_API_KEY"),
+  apiKey: getEnvOrThrow("NVIDIA_API_KEY"),
+  baseURL: "https://integrate.api.nvidia.com/v1",
+  model: "deepseek-ai/deepseek-v4-pro",
 };
+
+const keyPreview = aiConfig.apiKey.substring(0, 8) + "...";
+console.log(`NVIDIA_API_KEY loaded (${keyPreview}, length: ${aiConfig.apiKey.length})`);
+console.log(`AI model: ${aiConfig.model}`);
+console.log(`AI baseURL: ${aiConfig.baseURL}`);
 
 interface GitHubConfig {
   webhookSecret: string;
@@ -73,4 +82,14 @@ export const githubConfig: GitHubConfig = {
 
 export const slackConfig: SlackConfig = {
   webhookUrl: getEnvOrThrow("SLACK_WEBHOOK_URL"),
+};
+
+interface SlackBoltConfig {
+  appToken: string;
+  botToken: string;
+}
+
+export const slackBoltConfig: SlackBoltConfig = {
+  appToken: getEnvOrThrow("SLACK_APP_TOKEN"),
+  botToken: getEnvOrThrow("SLACK_BOT_TOKEN"),
 };

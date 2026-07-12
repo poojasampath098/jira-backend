@@ -5,6 +5,7 @@ import jiraRoutes from "./routes/jira.routes";
 import slackRoutes from "./routes/slack.routes";
 import gmailRoutes from "./routes/gmail.routes";
 import githubRoutes from "./routes/github.routes";
+import { startSlackBolt } from "./slack";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -27,14 +28,19 @@ async function main() {
   const project = await jira.getProject(jiraConfig.projectKey);
   console.log(`Project verified: ${project.key} - ${project.name}`);
 
-  const server = app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
-
-  server.on("error", (err) => {
-    console.error("Server failed to start:", err);
-    process.exit(1);
-  });
+  await Promise.all([
+    startSlackBolt(),
+    new Promise<void>((resolve) => {
+      const server = app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+        resolve();
+      });
+      server.on("error", (err) => {
+        console.error("Server failed to start:", err);
+        process.exit(1);
+      });
+    }),
+  ]);
 }
 
 main().catch(console.error);
