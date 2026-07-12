@@ -25,4 +25,24 @@ export class GitHubService {
 
     await axios.post(slackConfig.webhookUrl, { text });
   }
+
+  async sendPushNotification(repo: string, branch: string, pusher: string, commitMessage: string): Promise<void> {
+    const text = [
+      "✅ *New Commit*",
+      "",
+      "*Repository:*",
+      repo,
+      "",
+      "*Branch:*",
+      branch,
+      "",
+      "*Author:*",
+      pusher,
+      "",
+      "*Message:*",
+      commitMessage,
+    ].join("\n");
+
+    await axios.post(slackConfig.webhookUrl, { text });
+  }
 }
